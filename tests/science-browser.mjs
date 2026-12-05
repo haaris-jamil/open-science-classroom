@@ -13,7 +13,7 @@ async function lab(name,fn){
  }catch(e){failures.push(name+': '+e.message);console.error('SCIENCE FAIL',name,e.message)}
 }
 async function set(values){await page.evaluate(values=>{for(const [id,v] of Object.entries(values)){const e=document.getElementById(id);if(!e)throw Error('Missing '+id);e.value=String(v);if(e.type==='range'&&Math.abs(Number(e.value)-Number(v))>1e-8)throw Error('Input rounded '+id+' '+v+' to '+e.value);e.dispatchEvent(new Event('input',{bubbles:true}));}},values)}
-async function read(id='result'){return page.locator('#'+id).innerText()}
+async function read(id='result'){return page.locator('#'+id).textContent()}
 async function click(id){await page.locator('#'+id).click()}
 function nums(t){return [...t.replace(/([−])/g,'-').replace(/(\d+(?:\.\d+)?)\s*×\s*10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g,(_,a,b)=>String(Number(a)*10**Number([...b].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.includes(c)?'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c):'-').join('')))).matchAll(/[-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?/gi)].map(m=>Number(m[0]))}
 function near(a,b,t=.005,abs=.005){assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=Math.max(abs,t*Math.abs(b)),a+' expected '+b);count++}
@@ -44,7 +44,7 @@ await lab('radioactive-decay',async()=>{await set({N:200,half:5});await click('r
 await lab('pet-scanning',async()=>{await click('reset');await page.evaluate(()=>{for(let i=0;i<200;i++)event()});await val('Total coincidences:',200);await val('Displayed lines:',160);check(await page.evaluate(()=>events.every(q=>Math.abs(Math.hypot(q[0],q[1])-165)<1e-8&&Math.abs(Math.hypot(q[2],q[3])-165)<1e-8)),'detector radius')});
 await lab('stellar-radius',async()=>{for(const t of [2500,5800,15000])for(const l of [.1,1,100]){await set({t,l});await val('Temperature:',t);await val('Luminosity:',l*3.828e26);await val('Radius:',Math.sqrt(l*3.828e26/(4*Math.PI*5.670374419e-8*t**4)))}});
 await lab('hubble-law',async()=>{for(const H of [50,70,90])for(const d of [10,100,300]){await set({H,d,noise:0});await click('measure');await val('Predicted velocity:',H*d);await val('Redshift:',H*d/299792.458,'result',.005,1e-7);await val('Last measurement:',H*d)}});
-await lab('line-spectra',async()=>{await click('all');check(await page.locator('#measurements tr').count()===45,'45 transitions');await click('balmer');check(await page.locator('#measurements tr').count()===8,'8 Balmer transitions');let row=await page.locator('#measurements tr').first().locator('td').allTextContents();near(Number(row[2]),656.1,.005)});
+await lab('line-spectra',async()=>{await click('all');check(await page.locator('#measurements tr').count()===45,'45 transitions');await click('balmer');check(await page.locator('#measurements tr').count()===8,'8 Balmer transitions');let rows=await page.locator('#measurements tr').evaluateAll(rs=>rs.map(r=>Array.from(r.cells,c=>c.textContent)));for(let n=3;n<=10;n++){let row=rows.find(r=>r[0]===n+' → 2');assert.ok(row,'Missing Balmer transition '+n);near(Number(row[2]),1239.841984/(13.6057*(1/4-1/n**2)),.005)}});
 await lab('xray',async()=>{for(const mu of [.1,1,5])for(const d of [0,1,5]){await set({mu,d});await val('Transmitted:',100*Math.exp(-mu*d));await val('Attenuated:',100*(1-Math.exp(-mu*d)))}});
 await lab('moments',async()=>{await click('reset');await val('Net:',0);await set({p:1});await val('Net:',-60);await set({p:3});await val('Net:',60)});
 await browser.close();console.log(JSON.stringify({assertions:count,covered:[...coverage],failures},null,2));if(failures.length)process.exitCode=1;
