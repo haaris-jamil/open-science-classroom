@@ -33,4 +33,4 @@ function clearGraph(){active=false;drag=false;mag.style.cursor='grab';recording=
 $('clearGraph').onclick=clearGraph;$('reset').onclick=()=>{x=-1;clearGraph()};
 function frame(now){let dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;if(active){let target=clamp(x+n('speed')*dt,-2,2);if(dt>0)move(target,now,(target-x)/dt);if((x>=2&&n('speed')>0)||(x<=-2&&n('speed')<0)||!n('speed')){active=false;stop(now)}}else if(velocity!==0&&now-lastMotion>110){stop(now)}else if(recording&&velocity===0&&now-lastSample>=100){sample(now,0);drawGraph()}requestAnimationFrame(frame)}
 draw();requestAnimationFrame(frame);
-</script><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d99b8b9a095b42f9a1928dcfe1988743"}'></script><!-- End Cloudflare Web Analytics --></html>
+</script><script src="lab-common.js" defer></script><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d99b8b9a095b42f9a1928dcfe1988743"}'></script><!-- End Cloudflare Web Analytics --></html>
