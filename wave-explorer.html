@@ -6,4 +6,4 @@ function draw(){const f=n('freq'),v=n('velocity'),lambda=v/f,X=x=>52+x*40,Y=y=>1
 function update(){$('fo').textContent=n('freq')+' Hz';$('velo').textContent=n('velocity')+' m/s';$('lambda').textContent='Wavelength: '+(n('velocity')/n('freq')).toFixed(2)+' m';draw()}
 function frame(now){if(!paused){phase=(phase+Math.min((now-last)/1000,.05)*n('freq'))%1;draw()}last=now;requestAnimationFrame(frame)}
 function sync(){$('pause').textContent=paused?'Play wave':'Pause wave';$('pause').setAttribute('aria-pressed',String(paused))}$('pause').onclick=()=>{paused=!paused;sync()};document.querySelectorAll('input').forEach(e=>e.addEventListener('input',update));sync();update();requestAnimationFrame(frame);
-</script></html>
+</script><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d99b8b9a095b42f9a1928dcfe1988743"}'></script><!-- End Cloudflare Web Analytics --></html>
