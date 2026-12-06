@@ -24,7 +24,7 @@ link('All tools','index.html#tools');
 if(idx<group.labs.length-1)link(group.labs[idx+1][1]+' →',group.labs[idx+1][0]);
 const related=document.createElement('select');related.setAttribute('aria-label','Other '+group.name+' laboratories');
 related.append(new Option('More '+group.name.toLowerCase()+' tools',''));for(const [url,name] of group.labs)if(url!==page)related.append(new Option(name,url));related.onchange=()=>{if(related.value)location.href=related.value};nav.append(related);tool.append(nav);
-const initial=new Map(),editors=new Map();let uid=0;
+const editors=new Map();let uid=0;
 function attach(range){
  if(editors.has(range)||range.dataset.oscNoExact!==undefined||page==='acoustic-impedance.html'&&['z1','z2'].includes(range.id))return;
  const row=document.createElement('div');row.className='osc-exact-row';const label=document.createElement('label');const edit=document.createElement('input');edit.type='number';edit.id='osc-value-'+(++uid);edit.min=range.min||'0';edit.max=range.max||'100';edit.step=range.step||'1';edit.value=range.value;edit.inputMode='decimal';label.htmlFor=edit.id;label.textContent='Set value';const originalLabel=range.labels?.[0]?.textContent?.trim()||range.getAttribute('aria-label')||range.id;edit.setAttribute('aria-label','Exact value: '+originalLabel);row.append(label,edit);range.after(row);editors.set(range,edit);
@@ -34,7 +34,14 @@ function attach(range){
  range.addEventListener('input',()=>{if(document.activeElement!==edit)edit.value=range.value});
 }
 function scan(){for(const range of tool.querySelectorAll('input[type=range]'))attach(range);for(const [range,edit] of editors){if(!range.isConnected){edit.parentElement?.remove();editors.delete(range)}else if(document.activeElement!==edit&&edit.value!==range.value)edit.value=range.value}}
-scan();const observer=new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;scan()})}});let queued=false;observer.observe(tool,{childList:true,subtree:true});setInterval(scan,250);
+scan();
+// Only react to changes in the actual control structure, not to graph or SVG redraws.
+const containsRange=node=>node.nodeType===1&&(node.matches('input[type=range]')||node.querySelector('input[type=range]'));
+let queued=false;
+const observer=new MutationObserver(records=>{if(queued)return;if(!records.some(r=>[...r.addedNodes,...r.removedNodes].some(containsRange)))return;queued=true;requestAnimationFrame(()=>{queued=false;scan()})});
+observer.observe(tool,{childList:true,subtree:true});
+// Sliders moved programmatically by a simulation still need their numeric readout refreshed.
+setInterval(()=>{for(const [range,edit] of editors)if(document.activeElement!==edit&&edit.value!==range.value)edit.value=range.value},250);
 // Full reset restores the original page state, including all internal simulation histories.
 const reset=document.createElement('button');reset.type='button';reset.className='osc-reset';reset.textContent='Restore default settings';reset.addEventListener('click',()=>location.reload());tool.insertBefore(reset,nav);
 })();
